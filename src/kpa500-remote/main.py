@@ -3,7 +3,7 @@
 #
 __author__ = 'J. B. Otterson'
 __copyright__ = 'Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.'
-__version__ = '0.10.37'  # 2026-11-21
+__version__ = '0.10.38'  # 2026-12-01
 
 #
 # Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.
@@ -31,17 +31,6 @@ __version__ = '0.10.37'  # 2026-11-21
 # disable pylint import error
 # pylint: disable=E0401
 
-# Import scratch blocks: as modules import, their code objects fragment the heap until
-# no large contiguous block survives (measured: largest free block ~2 KB after all
-# imports). Two allocations in this startup sequence need one: HttpServer's 4 KB
-# response buffer and picow_network's largest code object (~2.1 KB). Pin an 8 KB
-# block before any import; dropping it immediately before each of those allocations
-# guarantees a contiguous block exists, so neither depends on import order or on the
-# sizes of the other modules. The dropped memory simply joins the free pool.
-# this is a revolting hack to work around the small heap on the Pico-W.
-_import_scratch_a = bytes(8192)  # for HttpServer's response buffer
-_import_scratch_b = bytes(8192)  # for picow_network's import
-
 from utils import safe_int, upython, is_pico2, is_ipv4, is_hostname, make_ssl_server_context
 import asyncio
 import gc
@@ -54,15 +43,11 @@ from http_server import (HttpServer,
                          HTTP_VERB_GET, HTTP_VERB_POST)
 
 CONTENT_DIR = 'content/'
-_import_scratch_a = None
-gc.collect()
 http_server = HttpServer(content_dir=CONTENT_DIR)
 
 if upython:
     import machine
 
-    _import_scratch_b = None
-    gc.collect()
     from picow_network import PicowNetwork
 
     try:
@@ -70,8 +55,6 @@ if upython:
     except ImportError:
         Watchdog = None
 else:
-    _import_scratch_b = None  # no picow_network import on the host; release anyway
-    gc.collect()
     from not_machine import machine
     import sys
 
