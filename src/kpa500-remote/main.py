@@ -512,6 +512,7 @@ async def main():
     ap_mode = ap_mode_button.value() == 0
 
     if upython:
+        gc.threshold(2048)
         picow_network = PicowNetwork(config, DEFAULT_SSID, DEFAULT_SECRET, access_point_mode=ap_mode)
         morse_code_sender = MorseCode(morse_led)
         if logging.get_level() != logging.DEBUG and Watchdog is not None:
@@ -592,7 +593,6 @@ async def main():
             ten_count += 1
 
             if ten_count >= 10:  # every one second
-                gc.collect()
                 if logging.should_log(logging.DEBUG):
                     free = gc.mem_free()
                     alloc = gc.mem_alloc()
