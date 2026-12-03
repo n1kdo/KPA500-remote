@@ -4,7 +4,7 @@
 
 __author__ = 'J. B. Otterson'
 __copyright__ = 'Copyright 2026 J. B. Otterson N1KDO.'
-__version__ = '0.1.2'  # 2026-11-19
+__version__ = '0.1.3'  # 2026-11-30
 
 #
 # Copyright 2026 J. B. Otterson N1KDO.
@@ -85,6 +85,7 @@ class CachedConfigData:
             with open(tmp_file, 'w') as config_file:
                 json.dump(self._config_data, config_file)
             os.rename(tmp_file, self._config_file_name)
+            self._dirty = False
             logging.info('wrote configuration to %s' % self._config_file_name,
                          'cached_config_data:_write_config_data()')
         except Exception as ex:
@@ -95,10 +96,6 @@ class CachedConfigData:
                 os.remove(tmp_file)  # don't leave a partial tmp behind
             except OSError:
                 pass
-        finally:
-            # this is suboptimal since failed writes won't be retried, but if
-            # it failed once, it is not likely to succeed on retry.
-            self._dirty = False
 
     def get_data(self):
         if self._config_data is None:
