@@ -3,7 +3,7 @@
 #
 __author__ = 'J. B. Otterson'
 __copyright__ = 'Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.'
-__version__ = '0.10.38'  # 2026-12-01
+__version__ = '0.10.39'  # 2026-12-07
 
 #
 # Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.
@@ -31,7 +31,7 @@ __version__ = '0.10.38'  # 2026-12-01
 # disable pylint import error
 # pylint: disable=E0401
 
-from utils import safe_int, upython, is_pico2, is_ipv4, is_hostname, make_ssl_server_context
+from utils import safe_int, upython, is_pico2, is_ipv4, is_hostname, make_ssl_server_context, safe_bool
 import asyncio
 import gc
 
@@ -151,8 +151,12 @@ async def api_config_callback(http, verb, args, reader, writer, request_headers=
                 errors.append('password')
         dhcp_arg = args.get('dhcp')
         if dhcp_arg is not None:
-            dhcp = dhcp_arg == '1'
-            config['dhcp'] = dhcp
+            dhcp = safe_bool(dhcp_arg)
+            if dhcp is None:
+                errors.append('dhcp')
+                logging.error('Invalid value for dhcp', 'main:api_config_callback')
+            else:
+                config['dhcp'] = dhcp
         hostname = args.get('hostname')
         if hostname is not None:
             if 1 <= len(hostname) <= 32 and is_hostname(hostname):  # 32 = network.hostname() limit
