@@ -453,6 +453,24 @@ async def serve_https(ssl_ctx):
     await asyncio.start_server(http_server.serve_http_client, '0.0.0.0', 443, ssl=ssl_ctx)
 
 
+def log_https_task_result(task):
+    """
+    done-callback for the serve_https() task: create_task() swallows coroutine
+    exceptions into the Task object, so without this a failed HTTPS startup
+    (mbedTLS init, port-443 bind conflict) would be silent.  Retrieve and log
+    it at EXCEPTION/ERROR severity.
+    """
+    if task.cancelled():
+        return
+    exc = task.exception()
+    if exc is not None:
+        logging.exception(f'HTTPS server task failed: {type(exc)} {exc}', 'main:log_https_task_result',
+                          exc_info=exc)
+    else:
+        # task finished without serving (should not happen); note it at ERROR
+        logging.error('HTTPS server task exited unexpectedly', 'main:log_https_task_result')
+
+
 async def main():
     global keep_running, kpa500, kat500, picow_network
 
@@ -564,6 +582,7 @@ async def main():
             logging.info('Starting HTTPS service on port 443', 'main:main')
             try:
                 https_server = asyncio.create_task(serve_https(ssl_ctx))
+                https_server.add_done_callback(log_https_task_result)
             except Exception as e:
                 logging.exception('could not start HTTPS server on port 443', 'main:main', exc_info=e)
                 https_server = None
