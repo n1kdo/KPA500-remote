@@ -21,7 +21,7 @@ LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
 OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
 OF THE POSSIBILITY OF SUCH DAMAGE.
 """
-__version__ = '0.9.93'  # 2026-11-19
+__version__ = '0.9.94'  # 2026-12-07
 
 from utils import upython
 import asyncio
@@ -149,8 +149,8 @@ class KDevice:
                 return
             if retries_left > 0:
                 if logging.should_log(logging.DEBUG):
-                    logging.debug('received %d bytes response to %s, %d retries left.'
-                                  % (buf_and_length.bytes_received, message.decode('utf-8', 'replace'), retries_left),
+                    logging.debug('no response received for "%s", %d retries left.'
+                                  % (message.decode('utf-8', 'replace'), retries_left),
                                   'kdevice:device_send_receive')
             else:
                 if logging.should_log(logging.DEBUG):
