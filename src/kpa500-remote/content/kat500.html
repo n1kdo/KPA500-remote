@@ -429,6 +429,17 @@
             document.getElementById('refresh_radio_5').checked = (button_secs === 5);
         }
 
+        function schedule_retry() {
+            if (update_timeout !== 0) {
+                return; // a retry is already pending
+            }
+            let delay_ms = update_secs > 0 ? update_secs * 1000 : 1000;
+            update_timeout = setTimeout(function () {
+                update_timeout = 0;
+                get_status();
+            }, delay_ms);
+        }
+
         function get_status() {
             let xmlHttp = new XMLHttpRequest();
             if (xmlHttp === null) {
@@ -442,17 +453,19 @@
                 if (xmlHttp.status === 200) {
                     process_get_status_response(xmlHttp.responseText);
                 } else {
-                    console.error("KAT500 page failed to load status data.");
+                    if (update_secs > 0 || auto_updates > 0) {
+                        schedule_retry();
+                    }
                 }
             }
             xmlHttp.onerror = function () {
-                if (update_secs > 0) {
-                    update_timeout = setTimeout(get_status, update_secs * 1000);
+                if (update_secs > 0 || auto_updates > 0) {
+                    schedule_retry();
                 }
             }
             xmlHttp.ontimeout = function () {
-                if (update_secs > 0) {
-                    update_timeout = setTimeout(get_status, update_secs * 1000);
+                if (update_secs > 0 || auto_updates > 0) {
+                    schedule_retry();
                 }
             }
             xmlHttp.open("GET", "/api/kat_status", true);
@@ -461,12 +474,11 @@
 
         function set_refresh(secs) {
             update_secs = secs
-            if (update_secs === 0) {
-                if (update_timeout !== 0) {
-                    clearTimeout(update_timeout)
-                    update_timeout = 0;
-                }
-            } else {
+            if (update_timeout !== 0) {
+                clearTimeout(update_timeout)
+                update_timeout = 0;
+            }
+            if (update_secs > 0) {
                 get_status();
             }
         }
@@ -585,7 +597,7 @@
             <a href="setup.html">Setup</a>
             <a href="files.html">Files</a>
         </div>
-        <div class="author"><a href="https://www.n1kdo.com" target="_blank">N1KDO</a> 20260428</div>
+        <div class="author"><a href="https://www.n1kdo.com" target="_blank">N1KDO</a> 20261207</div>
     </div>
 </body>
 </html>
