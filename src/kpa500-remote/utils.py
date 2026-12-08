@@ -22,7 +22,7 @@ LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
 OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
 OF THE POSSIBILITY OF SUCH DAMAGE.
 """
-__version__ = '0.9.13'  # 2026-11-11
+__version__ = '0.9.16'  # 2026-12-07
 
 import ssl
 import sys
@@ -87,6 +87,27 @@ def safe_int(value, default: int = -1) -> int:
         return int(value)
     except ValueError:
         return default
+
+
+def safe_bool(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (str, bytes)):
+        if not isinstance(value, bytes):
+            value = value.encode()
+        stripped = value.strip(b' \t\r\n').lower()
+        if stripped == b'true':
+            return True
+        if stripped == b'false':
+            return False
+        try:
+            n = int(stripped)
+        except ValueError:
+            return None
+        return bool(n)
+    if isinstance(value, int):  # bool is a subclass of int; handled above
+        return bool(value)
+    return None
 
 
 # conservative hostname character set: RFC 1123 plus underscore. A dotted-quad
