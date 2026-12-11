@@ -49,8 +49,8 @@ the "Files" page.
 
 The software has a setup web page that allows you to set the SSID and secret to connect to you Wi-Fi network, 
 but how can you access this page if the controller is not already connected to your network? This is the function
-of the "mode" button. When the mode button is pressed, the device will restart as a Wi-Fi access point named
-"kpa500" using password "elecraft".  Connect to this access point with your phone or other Wi-Fi device. Some 
+of the "mode" button. When the mode button is held down at power up, the device will start as a Wi-Fi access point
+named "kpa500" using password "elecraft".  Connect to this access point with your phone or other Wi-Fi device. Some 
 devices will complain that this network does not offer Internet access--that is ok, because it does not! 
 You may need to check a box to keep your device connected to this network.
 
