@@ -2,11 +2,12 @@
 
 This page describes how to install and set up this project.
 
-There are three main steps:
+There are four main steps:
 
 1. Installing Micropython
 2. Installing the Python code.
 3. Connecting to your Wi-Fi network.
+4. Accessing the device from your web browser and/or Elecraft KPA500-Remote and KAT500-Remote applications.
 
 ## Installing MicroPython on your Pico-W
 
@@ -61,6 +62,25 @@ button to save the configuration, and then press the "Restart" button to return 
 Access point mode can also be used in locations where there is no Wi-Fi service, the device is completely 
 usable in access point mode.
 
+## Accessing the device from your web browser and/or Elecraft KPA500-Remote and KAT500-Remote applications.
+
+Once the device connects to your Wi-Fi network, it blinks out its IP address in Morse code on the **LED D2**.
+It will probably look something like 192.168.1.xxx -- the exact address depends on your network configuration.
+You can also find the address in the "DHCP Leases" list on your router's web page; Pico W MAC addresses typically
+begin with 28:CD:C1: (the Raspberry Pi Organizationally Unique Identifier, or OUI).
+
+Then point your web browser at http://<that address> (for example, http://192.168.1.42).
+
+Alternatively, the device advertises itself via mDNS, so you can use its hostname instead of its IP address:
+http://kpa500.local  
+
+The default hostname is "kpa500"; if you changed it on the Setup page, use
+<your-hostname>.local instead.  (This hostname is unrelated to the name of the access point used during setup.)
+Most operating systems resolve .local names without configuration, though some networks block mDNS traffic.
+
+You can also use either the IP address or the mDNS hostname as the host in the Elecraft KPA500-Remote and
+KAT500-Remote applications.
+
 ## Connections
 
 | Connector | Type                    | Purpose                |
@@ -80,8 +100,10 @@ The Status Indicator normally blinks out the device's IP address in slow Morse c
 When the device is configured in Access Point mode, it will blink out "AP" followed by the device's IP address. 
 If the device cannot connect to the Wi-Fi network, it will blink "ERR" in Morse code.
 
-Hold down the Mode Selector button two seconds to switch the device in or out of Access Point Mode (for configuring
-the Wi-Fi network.) The device will restart, and you should see a different message blinking out in Morse code.
+To switch the device into Access Point Mode (for configuring the Wi-Fi network), hold down the Mode Selector button
+**at power up**.  The device will restart, and you should see a different message blinking out in Morse code. 
+Usually this message will be "AP" followed by the device's IP address, which is 192.168.4.1 -- the periods are not 
+sent as part of the visual morse code message.
 
 ## What is all this software stuff, anyway?
 
@@ -92,21 +114,29 @@ Here's a brief guide to what all code is...
 This table describes what the source modules do.
 
 | Filename                              | Description                                                                      |
-|---------------------------------------|----------------------------------------------------------------------------------|
+|------------------------------------------|----------------------------------------------------------------------------------|
+| src/kpa500-remote/cached_config_data.py | code to manage cached configuration data.                                        |
+| src/kpa500-remote/compatible_json.py | used to JSON encode bytes for CPython, not used on Pico-W                        |
+| src/kpa500-remote/config_data.py | code to manage configuration data.                                        |
 | src/kpa500-remote/http_server.py      | this is a lightweight HTTP ("web") server.                                       |
 | src/kpa500-remote/kat500.py           | code to support KAT500.                                                          |
 | src/kpa500-remote/kdevice.py          | code that provides commom support for both KAT500 and KPA500.                    |
 | src/kpa500-remote/kpa500.py           | code to support KPA500.                                                          |
 | src/kpa500-remote/main.py             | mainline program.                                                                |
+| src/kpa500-remote/micro_logging.py      | mostly-compatible logging support.                                               |
 | src/kpa500-remote/morse_code.py       | code to send morse code on the LED.  Not all letters are included to save space. |
+| src/kpa500-remote/not_machine.py       | code to mock the micropython machine library for host-side debugging. |
+| src/kpa500-remote/picow_network.py       | code to support the Pico-W wifi network connection.  |
 | src/kpa500-remote/serialport.py       | cross-platform serial port abstraction, works on MicroPython and Python.         |
 | src/kpa500-remote/utils.py            | common code                                                                      |
+| src/kpa500-remote/watchdog.py            | code to support the Pico-W hardware watchdog timer.                              |
 | src/kpa500-remote/content/favicon.ico | Icon for web site                                                                |
 | src/kpa500-remote/content/files.html  | files page                                                                       |
 | src/kpa500-remote/content/kat500.html | KAT 500 web interface page                                                       |
 | src/kpa500-remote/content/kpa500.html | KPA 500 web interface page                                                       |
 | src/kpa500-remote/content/setup.html  | setup page                                                                       |
-| src/kpa500-remote/data/config.json    | configuration file for device.                                                   |
+| src/kpa500-remote/data/config.json    | configuration file for device.  Created on-the-fly if not present.               |
+| src/kpa500-remote/data/config.json.example | template used by loader.py to seed a fresh device's config.json              |
 
 Note that it is possible to modify any of the User Interface pages.  The software wants to protect these files, you
 will need to upload them using a different name, and then rename them.
@@ -119,8 +149,9 @@ software.
 Here's the code that makes up the "Easy Loader".
 
 | Filename              | Description                                                                       |
-|-----------------------|-----------------------------------------------------------------------------------|
+|---------------------------------|-----------------------------------------------------------------------------------|
 | src/loader/loader.py  | tool to more easily install Python code on Pico W                                 |
+| src/loader/loader_manifest.json | manifest of files to be loaded by loader.py                                      |
 | src/loader/pyboard.py | code to allow communication and control of MicroPython boards, used by loader.py. |
 
 ### Development Diagnostics & etc.
@@ -135,5 +166,6 @@ completeness.
 | diagnasties/kat500-serial-listener.py | a tool I made to help reverse-engineer the KAT500 remote serial wire protocol.  |
 | diagnasties/kpa500-remote-client.py   | a tool I made to help reverse-engineer the KPA500 remote network wire protocol. |
 | diagnasties/kpa500-serial-listener.py | a tool I made to help reverse-engineer the KPA500 remote serial wire protocol.  |
+| diagnasties/readme.md                 | notes about the diagnostic tools.                                                |
 
 n1kdo 20261211
