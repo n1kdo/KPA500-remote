@@ -11,7 +11,10 @@ There are three main steps:
 ## Installing MicroPython on your Pico-W
 
 1. Download the latest stable build of [Pico W MicroPython](https://micropython.org/download/RPI_PICO_W/). 
-   [This is the direct link](https://micropython.org/resources/firmware/RPI_PICO_W-20240105-v1.22.1.uf2).
+   [This is the direct link](https://micropython.org/resources/firmware/RPI_PICO_W-20260824-v1.29.0.uf2).
+   There may be a newer version available, so check the 
+   [MicroPython download page](https://micropython.org/download/RPI_PICO_W/) for the latest version.
+   Note also that Pico2-W is supported by this project, the Micropython firmware is different. 
 2. Connect a micro-USB cable to your PC.  Hold down the white "BOOTSEL" button on the Pico-W, and insert the
    micro-USB cable into your Pico-W.
 3. The Pico-W should appear as a USB storage device on your computer.  On mine, it shows up as "RPI-RP2 (F:)".
@@ -133,4 +136,4 @@ completeness.
 | diagnasties/kpa500-remote-client.py   | a tool I made to help reverse-engineer the KPA500 remote network wire protocol. |
 | diagnasties/kpa500-serial-listener.py | a tool I made to help reverse-engineer the KPA500 remote serial wire protocol.  |
 
-n1kdo 20260204
+n1kdo 20261211
