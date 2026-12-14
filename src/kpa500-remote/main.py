@@ -3,7 +3,7 @@
 #
 __author__ = 'J. B. Otterson'
 __copyright__ = 'Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.'
-__version__ = '0.10.39'  # 2026-12-07
+__version__ = '0.10.40'  # 2026-12-11
 
 #
 # Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.
@@ -528,8 +528,8 @@ async def main():
         morse_code_sender = None
 
     # KPA500 specific
+    kpa500 = KPA500(username=username, password=password, port_name=kpa500_port)
     if kpa500_tcp_port != 0:
-        kpa500 = KPA500(username=username, password=password, port_name=kpa500_port)
         logging.info(f'Starting KPA500 client service on port {kpa500_tcp_port}', 'main:main')
         try:
             kpa500_client_server = await asyncio.start_server(kpa500.serve_kpa500_remote_client,
@@ -538,16 +538,16 @@ async def main():
             logging.exception(f'could not start KPA500 client service on port {kpa500_tcp_port}',
                               'main:main', exc_info=e)
             kpa500_client_server = None
-        # this task talks to the amplifier hardware.
-        logging.info(f'Starting KPA500 amplifier service', 'main:main')
-        kpa500_server = asyncio.create_task(kpa500.kpa500_server())
     else:
-        kpa500 = None
-        kpa500_server = None
+        kpa500_client_server = None
+        logging.info('KPA500 client service disabled (port 0)', 'main:main')
+    # this task talks to the amplifier hardware.
+    logging.info(f'Starting KPA500 amplifier service', 'main:main')
+    kpa500_server = asyncio.create_task(kpa500.kpa500_server())
 
     # KAT500 specific
+    kat500 = KAT500(username=username, password=password, port_name=kat500_port)
     if kat500_tcp_port != 0:
-        kat500 = KAT500(username=username, password=password, port_name=kat500_port)
         logging.info(f'Starting KAT500 client service on port {kat500_tcp_port}', 'main:main')
         try:
             kat500_client_server = await asyncio.start_server(kat500.serve_kat500_remote_client,
@@ -556,13 +556,12 @@ async def main():
             logging.exception(f'could not start KAT500 client service on port {kat500_tcp_port}',
                               'main:main', exc_info=e)
             kat500_client_server = None
-        # this task talks to the tuner hardware.
-        logging.info(f'Starting KAT500 tuner service', 'main:main')
-        kat500_server = asyncio.create_task(kat500.kat500_server())
     else:
-        kat500 = None
         kat500_client_server = None
-        kat500_server = None
+        logging.info('KAT500 client service disabled (port 0)', 'main:main')
+    # this task talks to the tuner hardware.
+    logging.info(f'Starting KAT500 tuner service', 'main:main')
+    kat500_server = asyncio.create_task(kat500.kat500_server())
 
     # Web service: cleartext HTTP always on port 80.  HTTPS is additionally
     # served on port 443 on a Pico 2 when the convention-named cert/key files
