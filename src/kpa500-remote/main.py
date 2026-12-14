@@ -5,6 +5,8 @@ __author__ = 'J. B. Otterson'
 __copyright__ = 'Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.'
 __version__ = '0.10.40'  # 2026-12-11
 
+from tempfile import tempdir
+
 #
 # Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.
 #
@@ -597,12 +599,15 @@ async def main():
             await asyncio.sleep(0.100)
             ten_count += 1
 
-            if ten_count >= 10:  # every one second
+            if ten_count == 5: # do opposite 1/2 sec of message update.
+                pre_alloc = gc.mem_alloc()
+                gc.collect()
                 if logging.should_log(logging.DEBUG):
                     free = gc.mem_free()
                     alloc = gc.mem_alloc()
-                    logging.debug(f'Memory: {alloc} allocated, {free} free ({free / (free + alloc) * 100:6.2f}% free)',
-                                  'main:main')
+                    logging.debug(f'Memory: {alloc} allocated, {free} free '
+                                  f'({free / (free + alloc) * 100:6.2f}% free, reclaimed={pre_alloc - alloc})')
+            elif ten_count >= 10:  # every one second
                 msg = picow_network.get_message()
                 if msg != last_message:
                     last_message = msg
