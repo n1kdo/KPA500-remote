@@ -5,8 +5,6 @@ __author__ = 'J. B. Otterson'
 __copyright__ = 'Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.'
 __version__ = '0.10.40'  # 2026-12-11
 
-from tempfile import tempdir
-
 #
 # Copyright 2023, 2024, 2025, 2026 J. B. Otterson N1KDO.
 #
