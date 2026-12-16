@@ -170,10 +170,21 @@
             // look to see if update time is set in url search string
             const params = new URLSearchParams(window.location.search);
             const i = Number(params.get("update"));
-            if ([0, 1, 5, 60].includes(i)) {
+            if ([0, 1, 5].includes(i)) {
                 update_secs = i;
             }
             get_status();
+        }
+
+        function schedule_poll(delay_ms) {
+            if (update_timeout !== 0) {
+                clearTimeout(update_timeout);
+                update_timeout = 0;
+            }
+            update_timeout = setTimeout(function () {
+                update_timeout = 0;
+                get_status();
+            }, delay_ms);
         }
 
         function post_request(url, payload) {
@@ -187,11 +198,7 @@
             xmlHttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
             xmlHttp.send(payload);
             // update the UI after a short period
-            if (update_timeout !== 0) {
-                clearTimeout(update_timeout)
-                update_timeout = 0;
-            }
-            update_timeout = setTimeout(get_status, 500);
+            schedule_poll(500);
         }
 
         function kat_click_power() {
@@ -277,6 +284,9 @@
                 status_data = JSON.parse(message);
             } catch (e) {
                 console.error("KAT500 page: Invalid status data received.");
+                if (update_secs > 0 || auto_updates > 0) {
+                    schedule_retry();
+                }
                 return;
             }
             kat500_data = status_data["kat500_data"];
@@ -407,19 +417,14 @@
             bypass_checkbox.checked = (kat500_data[2] === "B");
             band_value.textContent = kat500_data[7];
 
-            if (update_timeout !== 0) {
-                clearTimeout(update_timeout)
-                update_timeout = 0;
-            }
-
             let button_secs = update_secs;
             if (auto_updates > 0) {
-                update_timeout = setTimeout(get_status, 1000);
+                schedule_poll(1000);
                 button_secs = 1;
                 auto_updates--;
             } else {
                 if (update_secs > 0) {
-                    update_timeout = setTimeout(get_status, update_secs * 1000);
+                    schedule_poll(update_secs * 1000);
                 }
             }
 
@@ -434,10 +439,7 @@
                 return; // a retry is already pending
             }
             let delay_ms = update_secs > 0 ? update_secs * 1000 : 1000;
-            update_timeout = setTimeout(function () {
-                update_timeout = 0;
-                get_status();
-            }, delay_ms);
+            schedule_poll(delay_ms);
         }
 
         function get_status() {
@@ -597,7 +599,7 @@
             <a href="setup.html">Setup</a>
             <a href="files.html">Files</a>
         </div>
-        <div class="author"><a href="https://www.n1kdo.com" target="_blank">N1KDO</a> 20261207</div>
+        <div class="author"><a href="https://www.n1kdo.com" target="_blank">N1KDO</a> 20261216</div>
     </div>
 </body>
 </html>
