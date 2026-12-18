@@ -23,7 +23,7 @@ LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
 OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
 OF THE POSSIBILITY OF SUCH DAMAGE.
 """
-__version__ = '0.0.4'  # 2026-09-23
+__version__ = '0.0.5'  # 2026-12-08
 
 import micro_logging as logging
 
@@ -47,6 +47,24 @@ class Machine(object):
     @staticmethod
     def freq(f: int = None) -> int:
         return 0 if f is None else f
+
+    class RTC(object):
+        """
+        fake micropython RTC. datetime() accepts or returns the 8-tuple used by
+        machine.RTC on the Pico-W: (year, month, day, weekday, hours, minutes,
+        seconds, subseconds). On CPython there is no hardware clock to set, so
+        it is accepted and ignored; datetime() with no argument returns the
+        current local time in the same shape.
+        """
+
+        @staticmethod
+        def datetime(dt_tuple=None):
+            if dt_tuple is not None:
+                return  # desktop has no hardware RTC to configure
+            import time
+            tt = time.localtime()
+            # weekday: python tm_wday is Monday=0..Sunday=6; micropython RTC uses 1-7.
+            return (tt[0], tt[1], tt[2], tt[6] + 1, tt[3], tt[4], tt[5], 0)
 
     @staticmethod
     def unique_id() -> bytes:
