@@ -201,6 +201,20 @@
             schedule_poll(500);
         }
 
+        function set_meter(el, val) {
+            if (el.value === val) {
+                return;
+            }
+            const was_zero = (el.value === 0);
+            el.value = val;
+            if (was_zero && val > 0) {
+                // Force iPadOS WebKit to rebuild the native <meter> shadow-DOM fill layer
+                el.style.display = "none";
+                void el.offsetWidth;
+                el.style.display = "";
+            }
+        }
+
         function kat_click_power() {
             let payload;
             if (kat500_data[4] === "1") {
@@ -396,7 +410,8 @@
             // vswr & etc.
             let vswr = kat500_data[13]
             swr_value.textContent = vswr;
-            swr_meter.value = parseFloat(vswr);
+            //swr_meter.value = parseFloat(vswr);
+            set_meter(swr_meter, parseFloat(vswr));
             let mhz = Math.floor(parseInt(kat500_data[10], 10) / 100) / 10;
             approx_freq.textContent = mhz.toFixed(1);
             bypass_swr_value.textContent = kat500_data[14];

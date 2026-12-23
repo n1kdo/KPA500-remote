@@ -168,6 +168,20 @@
             schedule_poll(500);
         }
 
+        function set_meter(el, val) {
+            if (el.value === val) {
+                return;
+            }
+            const was_zero = (el.value === 0);
+            el.value = val;
+            if (was_zero && val > 0) {
+                // Force iPadOS WebKit to rebuild the native <meter> shadow-DOM fill layer
+                el.style.display = "none";
+                void el.offsetWidth;
+                el.style.display = "";
+            }
+        }
+
         function toggle_power() {
             let payload;
             if (kpa500_data[4] === "1") {
@@ -281,15 +295,18 @@
             // power text and meter
             let power = parseInt(kpa500_data[10], 10);
             power_value.textContent = power.toString() + " W";
-            power_meter.value = power;
+            //power_meter.value = power;
+            set_meter(power_meter, power);
             // SWR meter
             let swr = parseInt(kpa500_data[11], 10) / 10.0;
             if (swr === 0) {
                 swr_value.textContent = "NO RF";
-                swr_meter.value = 0.0;
+                //swr_meter.value = 0.0;
+                set_meter(swr_meter, 0.0);
             } else {
                 swr_value.textContent = swr.toFixed(1) + " to 1";
-                swr_meter.value = swr;
+                //swr_meter.value = swr;
+                set_meter(swr_meter, swr);
             }
             // current meter
             let amps = parseInt(kpa500_data[9], 10) / 10.0;
@@ -298,15 +315,18 @@
             } else {
                 current_value.textContent = amps.toString() + " A";
             }
-            current_meter.value = amps;
+            //current_meter.value = amps;
+            set_meter(current_meter, amps);
             // voltage meter
             let volts = parseInt(kpa500_data[13], 10) / 10.0;
             voltage_value.textContent = volts.toString() + " V";
-            voltage_meter.value = volts;
+            //voltage_meter.value = volts;
+            set_meter(voltage_meter, volts);
             // temp meter
             let temp = parseInt(kpa500_data[12], 10);
             temp_value.textContent = temp.toString() + " C";
-            temp_meter.value = temp;
+            //temp_meter.value = temp;
+            set_meter(temp_meter, temp);
             // fan slider
             let fan_speed = parseInt(kpa500_data[17], 10);
             if (fan_speed === 0) {
